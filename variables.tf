@@ -33,6 +33,14 @@ EOT
       certificate_arn = string
     }))
   }))
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.signer_signing_profiles : (
+        contains(["AWSLambda-SHA384-ECDSA", "Notation-OCI-SHA384-ECDSA", "AWSIoTDeviceManagement-SHA256-ECDSA", "AmazonFreeRTOS-TI-CC3220SF", "AmazonFreeRTOS-Default"], v.platform_id)
+      )
+    ])
+    error_message = "must be one of: \"AWSLambda-SHA384-ECDSA\", \"Notation-OCI-SHA384-ECDSA\", \"AWSIoTDeviceManagement-SHA256-ECDSA\", \"AmazonFreeRTOS-TI-CC3220SF\", \"AmazonFreeRTOS-Default\""
+  }
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
